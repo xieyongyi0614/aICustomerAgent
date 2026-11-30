@@ -46,9 +46,10 @@ def fresh_state(clock):
 
 
 @pytest.fixture
-async def redis():
+async def redis(monkeypatch):
     client = fakeredis.aioredis.FakeRedis(decode_responses=True)
     redis_client.set_redis(client)
+    monkeypatch.setattr(redis_client, "is_configured", lambda: True)
     yield client
     await client.aclose()
     redis_client.set_redis(None)
@@ -164,10 +165,12 @@ async def test_flush_high_water_is_monotonic(redis):
     assert await redis.get(key) == "1000000"
 
 
-async def test_flush_high_water_skips_when_redis_absent():
+async def test_flush_high_water_skips_when_redis_absent(monkeypatch):
     redis_client.set_redis(None)
+    monkeypatch.setattr(redis_client, "is_configured", lambda: False)
     ids.set_high_water_ms(1_000_000)
     await ids.flush_high_water()
+    assert await ids.load_high_water() == 0
 
 
 async def test_load_high_water_ignores_malformed_value(redis):
