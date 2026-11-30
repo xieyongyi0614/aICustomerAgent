@@ -50,8 +50,8 @@ def on_invalidation(user_id: str, changed: list[dict]) -> None:
         )
 
 
-def run_rollback_jobs() -> int:
-    """job handler（无参签名对齐 _JOB_HANDLERS）：处理本类型 running 载荷。
+def run_rollback_jobs(**_payload) -> int:
+    """job handler（接受载荷关键字、按 running 行批量处理）：处理本类型 running 载荷。
 
     重复处理幂等（回退收敛后 no-op）；重放异常由 MEM-009 退避重试，达上限死信
     failed+last_error——当前态保留不静默清空。

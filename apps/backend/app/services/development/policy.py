@@ -109,8 +109,8 @@ def on_insight_created(user_id: str, created: list[dict]) -> None:
         )
 
 
-def run_compile_jobs() -> int:
-    """job handler（无参签名对齐 _JOB_HANDLERS）：处理本类型 running 载荷。
+def run_compile_jobs(**_payload) -> int:
+    """job handler（接受载荷关键字、按 running 行批量处理）：处理本类型 running 载荷。
 
     同 job_type 多 job 被同批认领时逐个处理（重复处理 = aggregate noop 幂等安全，
     僵尸回收重跑同理）；Insight 缺失或非 active → skip（job 正常 done）。

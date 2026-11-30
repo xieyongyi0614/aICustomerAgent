@@ -78,7 +78,9 @@ def register_executor() -> None:
     memory_job_worker.register_job_type("reflection_run", run_queued_reflections)
 
 
-def run_queued_reflections(now: datetime | None = None, trace=None) -> int:
+def run_queued_reflections(
+    now: datetime | None = None, trace=None, **_payload
+) -> int:
     """调度循环入口：回收超时 running → 逐条认领 queued → 执行。
 
     注入的（或默认真实的）`now` 作为周期时间绑定进逻辑时钟：run 执行内的证据重聚合

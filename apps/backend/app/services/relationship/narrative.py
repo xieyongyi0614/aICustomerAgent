@@ -60,8 +60,8 @@ def on_insight_created(user_id: str, created: list[dict]) -> None:
         )
 
 
-def run_narrative_jobs() -> int:
-    """job handler（无参签名对齐 _JOB_HANDLERS）：处理本类型 running 载荷。"""
+def run_narrative_jobs(**_payload) -> int:
+    """job handler（接受载荷关键字、按 running 行批量处理）：处理本类型 running 载荷。"""
     with SessionLocal() as session:
         rows = (
             session.query(BackgroundJobRow)

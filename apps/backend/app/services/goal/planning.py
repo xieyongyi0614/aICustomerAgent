@@ -244,8 +244,8 @@ def enqueue_planning(
     )
 
 
-def run_planning_jobs() -> int:
-    """job handler（无参签名对齐 _JOB_HANDLERS）：处理本类型 running 载荷。"""
+def run_planning_jobs(**_payload) -> int:
+    """job handler（接受载荷关键字、按 running 行批量处理）：处理本类型 running 载荷。"""
     rows = background_job_repository.list_jobs(
         JOB_TYPE_PLANNING, status="running", limit=100
     )
