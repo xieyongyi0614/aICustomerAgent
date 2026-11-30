@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   mobile:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -29,12 +29,19 @@ jobs:
           channel: stable
           cache: true
       - working-directory: apps/mobile
+        shell: bash
         run: |
+          set -e
           flutter pub get
           flutter analyze
           dart run build_runner build
           git diff --exit-code
-          flutter test
+          set +e
+          flutter test 2>&1 | tee flutter_test.log
+          status=${PIPESTATUS[0]}
+          set -e
+          grep -E '❌|Pixel test failed' flutter_test.log | sed 's/^/::error::/' || true
+          exit $status
 
   backend:
     name: backend（Fast：非 slow 全量）
@@ -78,6 +85,12 @@ jobs:
           python-version: '3.13'
       - working-directory: apps/backend
         run: |
+          set -e
           pip install uv
           uv sync
-          uv run pytest --run-legacy -q
+          set +e
+          uv run pytest --run-legacy -q 2>&1 | tee pytest.log
+          status=${PIPESTATUS[0]}
+          set -e
+          grep -E '^FAILED ' pytest.log | sed 's/^/::error::/' || true
+          exit $status
